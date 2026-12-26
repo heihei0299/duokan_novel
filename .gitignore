@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+# 运行时与构建产物
+uploads/
+work/upload_panel.log
+work/epub_build/
+work/*/epub_build/
+
+# 文本数据、成品与素材（不入库，仅保留源代码）
+*.txt
+*.epub
+*.zip
+*.json
+*.png
+*.jpg
+*.html
