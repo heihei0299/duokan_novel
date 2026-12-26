@@ -16,10 +16,7 @@
 | `work/build_epub.py`、`work/validate.py`、`work/validate2.py` | 《武神风暴》初版构建 / 校验脚本（历史参考） |
 | `work/probe*.py` | 章节探测与缺章补抓（访问 ixdzs.tw，`probe_gap*.py` 需要 `opencc`） |
 
-本仓库的业务 Skill 统一存放在 [`skills/`](skills/) 目录（每个 Skill 一个 `<name>/SKILL.md` 目录包）。
-DSH 只扫描固定的项目根目录，因此 `.agents/skills` 是指向 `../skills` 的符号链接，保证 `skills/` 下新增的 Skill 能被自动发现。
-该链接是本机环境配置（`.agents/` 被全局 gitignore）；克隆仓库后若不存在，执行
-`mkdir -p .agents && ln -s ../skills .agents/skills` 即可。
+业务 Skill 存放在 [`skills/`](skills/) 目录（每个 Skill 一个 `<name>/SKILL.md`）。
 
 ## 环境要求
 
