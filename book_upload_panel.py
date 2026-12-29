@@ -5,13 +5,14 @@
 
 用法:
     python3 book_upload_panel.py [--host 0.0.0.0] [--port 8765] [--dir uploads]
-                                 [--download-dir .]
+                                 [--download-dir .] [--processed-dir processed]
 
 启动后在局域网内用浏览器访问 http://<本机局域网IP>:8765 即可拖拽上传书籍，
-并在页面上直接下载"已上传"以及"可下载目录"里的文件。
+并在页面上直接下载"已上传"、"处理好的小说"以及"可下载目录"里的文件。
 上传文件保存在 --dir 指定的目录（默认 ./uploads），重名自动追加序号。
 可下载目录由 --download-dir 指定（默认是上传目录的上级目录），只暴露书籍类
 扩展名的普通文件。
+处理好的小说目录由 --processed-dir 指定（默认 ./processed），在页面上单独列出。
 """
 
 import argparse
@@ -41,6 +42,7 @@ ALLOWED_EXT = {
 
 UPLOAD_DIR = os.path.abspath('uploads')
 LIBRARY_DIR = os.path.abspath('uploads')   # 可下载目录，main() 中按参数覆盖
+PROCESSED_DIR = os.path.abspath('processed')  # 处理好的小说目录，main() 中按参数覆盖
 NAME_LOCK = threading.Lock()
 
 
@@ -253,9 +255,14 @@ def parse_range(header, size):
             end = size - 1
         else:
             start = int(first)
-            end = int(last) if last else size - 1
-            if start < 0 or end < start:
+            if start < 0:
                 return None
+            if last:
+                end = int(last)
+                if end < start:
+                    return None
+            else:
+                end = size - 1
             if size <= 0 or start >= size:
                 return 'invalid'
     except ValueError:
@@ -337,6 +344,17 @@ td.size, td.time { white-space: nowrap; color: var(--muted); }
     </table>
   </div>
 
+  <div class="card" id="procCard">
+    <div class="row" style="justify-content:space-between">
+      <strong>处理好的小说</strong>
+      <button class="ghost" id="refresh3" type="button">刷新</button>
+    </div>
+    <table>
+      <thead><tr><th>文件名</th><th>大小</th><th>时间</th><th>操作</th></tr></thead>
+      <tbody id="procList"><tr><td colspan="4" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </div>
+
   <div class="card" id="libCard">
     <div class="row" style="justify-content:space-between">
       <strong>可下载文件</strong>
@@ -358,6 +376,8 @@ const statusEl = document.getElementById('status');
 const listEl = document.getElementById('list');
 const libCard = document.getElementById('libCard');
 const libList = document.getElementById('libList');
+const procCard = document.getElementById('procCard');
+const procList = document.getElementById('procList');
 
 function fmtSize(n) {
   if (n < 1024) return n + ' B';
@@ -409,6 +429,12 @@ async function refresh() {
     } else {
       libCard.hidden = false;
       renderRows(libList, data.library || [], 'library');
+    }
+    if (data.processed_same) {
+      procCard.hidden = true;
+    } else {
+      procCard.hidden = false;
+      renderRows(procList, data.processed || [], 'processed');
     }
   } catch (e) {
     listEl.innerHTML = '<tr><td colspan="4" class="empty">读取失败</td></tr>';
@@ -476,6 +502,7 @@ drop.addEventListener('drop', e => {
 });
 document.getElementById('refresh').addEventListener('click', refresh);
 document.getElementById('refresh2').addEventListener('click', refresh);
+document.getElementById('refresh3').addEventListener('click', refresh);
 refresh();
 </script>
 </body>
@@ -567,6 +594,8 @@ class Handler(BaseHTTPRequestHandler):
         name = (qs.get('name') or [''])[0]
         if source == 'library':
             root = LIBRARY_DIR
+        elif source == 'processed':
+            root = PROCESSED_DIR
         elif source == 'uploads':
             root = UPLOAD_DIR
         else:
@@ -585,7 +614,13 @@ class Handler(BaseHTTPRequestHandler):
             uploads = list_dir_entries(UPLOAD_DIR)
             same = os.path.realpath(LIBRARY_DIR) == os.path.realpath(UPLOAD_DIR)
             library = uploads if same else list_dir_entries(LIBRARY_DIR)
-            self._json(200, {'files': uploads, 'library': library, 'library_same': same})
+            processed = list_dir_entries(PROCESSED_DIR)
+            processed_same = os.path.realpath(PROCESSED_DIR) in (
+                os.path.realpath(UPLOAD_DIR), os.path.realpath(LIBRARY_DIR))
+            self._json(200, {
+                'files': uploads, 'library': library, 'library_same': same,
+                'processed': processed, 'processed_same': processed_same,
+            })
         elif path == '/api/download':
             target, name = self._download_target(qs)
             if not target:
@@ -702,24 +737,29 @@ def lan_ips():
 
 
 def main():
-    global UPLOAD_DIR, LIBRARY_DIR
+    global UPLOAD_DIR, LIBRARY_DIR, PROCESSED_DIR
     ap = argparse.ArgumentParser(description='局域网图书上传面板')
     ap.add_argument('--host', default='0.0.0.0', help='监听地址，默认 0.0.0.0（局域网可访问）')
     ap.add_argument('--port', type=int, default=8765, help='监听端口，默认 8765')
     ap.add_argument('--dir', default='uploads', help='上传文件保存目录，默认 ./uploads')
     ap.add_argument('--download-dir', default='',
                     help='可下载目录，默认是上传目录的上级目录')
+    ap.add_argument('--processed-dir', default='processed',
+                    help='处理好的小说目录，默认 ./processed')
     args = ap.parse_args()
 
     UPLOAD_DIR = os.path.abspath(args.dir)
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     LIBRARY_DIR = os.path.abspath(args.download_dir) if args.download_dir \
         else os.path.dirname(UPLOAD_DIR)
+    PROCESSED_DIR = os.path.abspath(args.processed_dir)
+    os.makedirs(PROCESSED_DIR, exist_ok=True)
 
     httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     print('图书上传面板已启动', flush=True)
     print(f'保存目录: {UPLOAD_DIR}', flush=True)
     print(f'下载目录: {LIBRARY_DIR}', flush=True)
+    print(f'已处理目录: {PROCESSED_DIR}', flush=True)
     if args.host in ('0.0.0.0', ''):
         for ip in lan_ips():
             print(f'局域网访问: http://{ip}:{args.port}', flush=True)

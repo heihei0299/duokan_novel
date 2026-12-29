@@ -33,15 +33,16 @@
 python3 work/prepare_wowoduzun.py
 
 # 2. book.json + 封面 → EPUB（--stage 为解包暂存目录，会被清空重建）
+mkdir -p processed
 python3 work/epub_builder.py \
   --book work/wowoduzun/book.json \
   --cover work/wowoduzun/cover.jpg \
   --stage work/wowoduzun/epub_build \
-  --out '唯我独尊（多看适配）.epub'
+  --out 'processed/唯我独尊（多看适配）.epub'
 
 # 3. 校验（退出码 0 且 ERRORS 0 即通过）
 python3 work/validate_epub.py \
-  --epub '唯我独尊（多看适配）.epub' \
+  --epub 'processed/唯我独尊（多看适配）.epub' \
   --book work/wowoduzun/book.json
 ```
 
@@ -53,7 +54,8 @@ python3 work/validate_epub.py \
 ## 上传 / 下载面板
 
 ```bash
-python3 book_upload_panel.py --host 0.0.0.0 --port 8765 --dir uploads --download-dir .
+python3 book_upload_panel.py --host 0.0.0.0 --port 8765 --dir uploads \
+  --download-dir . --processed-dir processed
 ```
 
 | 参数 | 默认 | 说明 |
@@ -62,6 +64,7 @@ python3 book_upload_panel.py --host 0.0.0.0 --port 8765 --dir uploads --download
 | `--port` | `8765` | 监听端口 |
 | `--dir` | `uploads` | 上传文件保存目录（不存在时创建） |
 | `--download-dir` | 上传目录的上级目录 | 额外可下载文件的根目录（生成的 EPUB、源 TXT 等） |
+| `--processed-dir` | `processed` | 处理好的小说目录（多看适配 EPUB），在页面上单独列出（不存在时创建） |
 
 启动后终端会打印局域网访问地址（如 `http://192.168.1.62:8765`）。
 
@@ -69,10 +72,10 @@ python3 book_upload_panel.py --host 0.0.0.0 --port 8765 --dir uploads --download
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| `GET` | `/` | 面板页面：拖拽 / 多选上传、进度条、“已上传”与“可下载文件”列表 |
-| `GET` | `/api/files` | JSON：`files`（上传目录）、`library`（可下载目录）、`library_same` |
+| `GET` | `/` | 面板页面：拖拽 / 多选上传、进度条、“已上传”、“处理好的小说”与“可下载文件”列表 |
+| `GET` | `/api/files` | JSON：`files`（上传目录）、`library`（可下载目录）、`library_same`、`processed`（处理好的小说目录）、`processed_same` |
 | `POST` | `/api/upload` | `multipart/form-data`，字段 `files`（可多个）；返回 `saved` / `rejected` 及原因 |
-| `GET` / `HEAD` | `/api/download?source=uploads\|library&name=<文件名>` | 流式下载，支持单段 `Range`（206 / 416） |
+| `GET` / `HEAD` | `/api/download?source=uploads\|library\|processed&name=<文件名>` | 流式下载，支持单段 `Range`（206 / 416） |
 | `GET` | `/health` | `{"ok": true}` |
 
 **约束**
