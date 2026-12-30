@@ -38,15 +38,17 @@ python3 work/epub_builder.py \
   --book work/wowoduzun/book.json \
   --cover work/wowoduzun/cover.jpg \
   --stage work/wowoduzun/epub_build \
-  --out 'processed/唯我独尊（多看适配）.epub'
+  --out 'processed/唯我独尊（多看适配）<YYMMDD>.epub'
 
 # 3. 校验（退出码 0 且 ERRORS 0 即通过）
 python3 work/validate_epub.py \
-  --epub 'processed/唯我独尊（多看适配）.epub' \
+  --epub 'processed/唯我独尊（多看适配）<YYMMDD>.epub' \
   --book work/wowoduzun/book.json
 ```
 
 `epub_builder.py` 可选参数：`--uid` 覆写 `dc:identifier`（默认由书名 + 作者经 UUID5 生成），`--date` 覆写出版日期（`YYYY-MM-DD`）。
+
+新生成的多看适配成品文件名统一在 `（多看适配）` 后追加 6 位处理日期 `<YYMMDD>`（如 `261230`）。
 
 构建与校验的格式约定（`book.json` 字段、包结构、XHTML/CSS、NCX、封面、打包规则、全部校验项）见
 [`docs/duokan-book-format.md`](docs/duokan-book-format.md)，此处不再重复。

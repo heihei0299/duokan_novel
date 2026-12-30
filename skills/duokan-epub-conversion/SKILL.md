@@ -1,6 +1,6 @@
 ---
 name: duokan-epub-conversion
-description: "Convert a novel TXT or prepared book.json into a Duokan-adapted EPUB 2.0 (cover, intro, chapter TOC, afterword) and validate it. Use when asked to 适配多看, 转换成多看格式, 制作 EPUB, or build/regenerate/verify a 《…（多看适配）.epub》 in this repository."
+description: "Convert a novel TXT or prepared book.json into a Duokan-adapted EPUB 2.0 (cover, intro, chapter TOC, afterword) and validate it. Use when asked to 适配多看, 转换成多看格式, 制作 EPUB, or build/regenerate/verify a 《…（多看适配）<YYMMDD>.epub》 in this repository."
 ---
 
 # Duokan EPUB conversion
@@ -29,12 +29,12 @@ Repository root: `/home/shial/Project/duokan_novel` (all paths below are relativ
    mkdir -p processed
    python3 work/epub_builder.py --book work/<book>/book.json \
      --cover work/<book>/cover.jpg --stage work/<book>/epub_build \
-     --out 'processed/<书名>（多看适配）.epub'
+     --out 'processed/<书名>（多看适配）<YYMMDD>.epub'
    ```
-   `--stage` is cleared and rebuilt; `--uid` / `--date` optionally override identifier/date. Output goes to `processed/` with the exact `（多看适配）` suffix; that directory is the upload panel's dedicated 处理好的小说 download list (`--processed-dir`).
+   `--stage` is cleared and rebuilt; `--uid` / `--date` optionally override identifier/date. Output goes to `processed/` as `<书名>（多看适配）<YYMMDD>.epub`; `<YYMMDD>` is the 6-digit processing date (year/month/day, e.g. `261230`), and every newly produced deliverable must carry this date suffix. That directory is the upload panel's dedicated 处理好的小说 download list (`--processed-dir`).
 5. **Validate** (must exit 0 and print `ERRORS 0`):
    ```bash
-   python3 work/validate_epub.py --epub 'processed/<书名>（多看适配）.epub' --book work/<book>/book.json
+   python3 work/validate_epub.py --epub 'processed/<书名>（多看适配）<YYMMDD>.epub' --book work/<book>/book.json
    ```
    Inspect any warnings (`http`/`www.` in book data, oversized cover). Fix the reported data or builder issue — never weaken the validator to make a build pass.
 6. **Report** the actual validated numbers: chapter count, paragraph and character totals, manifest/spine/navPoint counts, file size, `ERRORS`/`WARNINGS`.
@@ -46,7 +46,7 @@ Repository root: `/home/shial/Project/duokan_novel` (all paths below are relativ
 - Visible text must not contain `http://`, `https://`, or `www.` (validator errors on it).
 - Chapter heading defaults to `第N章` and becomes `第N章 标题` only when `title` is non-empty; `heading` overrides both. The validator compares the rendered `<h1>` against the expected heading exactly, so do not add extra `<p>` or `<h1>` text to chapter pages.
 - Generated data (`*.txt`, `*.json`, `*.epub`, images) and runtime dirs are ignored by `.gitignore`; commit only source files, and only when the user asks.
-- Keep intermediate artifacts under `work/<book>/` (`book.json`, cover, `epub_build/`); the deliverable is `processed/<书名>（多看适配）.epub`.
+- Keep intermediate artifacts under `work/<book>/` (`book.json`, cover, `epub_build/`); the deliverable is `processed/<书名>（多看适配）<YYMMDD>.epub`, always ending with the 6-digit processing-date suffix (e.g. `261230`).
 
 ## Troubleshooting
 

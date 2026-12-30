@@ -4,7 +4,7 @@
 用法：
     python3 work/epub_builder.py --book work/<书名>/book.json \
         --cover work/<书名>/cover.jpg --stage work/<书名>/epub_build \
-        --out '<书名>（多看适配）.epub'
+        --out '<书名>（多看适配）<YYMMDD>.epub'
 
 book.json 结构：
     {

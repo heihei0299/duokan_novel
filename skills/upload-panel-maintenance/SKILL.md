@@ -29,7 +29,7 @@ Single-file HTTP server using only the Python standard library; Linux-only netwo
 
 `PAGE` contains the literal token `__MAX_MB__`, replaced with `MAX_FILE_SIZE // 1024 // 1024` in `do_GET`. Keep both in sync when limits change. The page's JS posts to `/api/upload` and builds `/api/download` URLs with `URLSearchParams({source, name})`; update JS whenever an endpoint changes.
 
-The page renders three lists: 已上传 (`files`), 处理好的小说 (`processed`), and 可下载文件 (`library`). `library_same` / `processed_same` hide a card when its directory resolves to the upload dir or another listed root. Generated 《…（多看适配）.epub》 files belong in `processed/` and are listed only in its own section.
+The page renders three lists: 已上传 (`files`), 处理好的小说 (`processed`), and 可下载文件 (`library`). `library_same` / `processed_same` hide a card when its directory resolves to the upload dir or another listed root. Generated 《…（多看适配）<YYMMDD>.epub》 files belong in `processed/` and are listed only in its own section.
 
 ## Start / restart (safe)
 
@@ -50,7 +50,7 @@ sleep 1; cat work/upload_panel.log
 1. `python3 -m py_compile book_upload_panel.py`.
 2. `curl -s http://127.0.0.1:8765/health` → `{"ok": true}`.
 3. Page: `GET /` returns 200; contains the download UI; contains no unreplaced `__...__` token (check `__MAX_MB__` was replaced).
-4. `GET /api/files` JSON parses; `processed` lists the expected 《…（多看适配）.epub》 files, `library` no longer lists them, and `library_same` / `processed_same` are correct.
+4. `GET /api/files` JSON parses; `processed` lists the expected 《…（多看适配）<YYMMDD>.epub》 files, `library` no longer lists them, and `library_same` / `processed_same` are correct.
 5. Upload a temp file → appears in `saved`; reject a bad extension (`bad.exe`) → `rejected` with reason. Delete the test file from `uploads/` afterwards (the directory is git-ignored, but keep it clean).
 6. Download must be byte-identical to source for `source=uploads`, `source=library`, and `source=processed` with Chinese filenames (use `urllib.parse.urlencode`).
 7. `Range: bytes=100-199` → 206 with `Content-Range` and correct bytes; suffix range; out-of-range → 416; `HEAD` → 200 with length and empty body.

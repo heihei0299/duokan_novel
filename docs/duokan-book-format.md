@@ -18,7 +18,7 @@
               work/epub_builder.py
                         │
                         ▼
-         processed/<书名>（多看适配）.epub
+         processed/<书名>（多看适配）<YYMMDD>.epub
                         │
                         ▼
               work/validate_epub.py
@@ -30,7 +30,7 @@
 | 构建 | `book.json` + 封面 JPEG | 成品 EPUB 与暂存目录 | 只使用标准库；暂存目录每次清空重建 |
 | 校验 | 成品 EPUB + `book.json` | 报告 + 退出码 | 0 个 error 才算通过 |
 
-成品命名固定为 `<书名>（多看适配）.epub`；本书系示例的输出位于 `processed/`。
+成品命名固定为 `<书名>（多看适配）<YYMMDD>.epub`，其中 `<YYMMDD>` 为 6 位处理日期（年/月/日，如 `261230`）；本书系示例的输出位于 `processed/`。
 
 ## 2. 源文本（TXT）约定
 
@@ -245,7 +245,7 @@ OEBPS/Text/afterword.xhtml      id=afterword   body.afterword (存在附言时)
 ## 10. 合规校验（可执行定义）
 
 ```bash
-python3 work/validate_epub.py --epub 'processed/书名（多看适配）.epub' --book work/<书名>/book.json
+python3 work/validate_epub.py --epub 'processed/书名（多看适配）<YYMMDD>.epub' --book work/<书名>/book.json
 ```
 
 退出码 0 且 `ERRORS 0` 为通过；warning 不阻断。校验项：
@@ -276,11 +276,11 @@ python3 work/epub_builder.py \
   --book work/wowoduzun/book.json \
   --cover work/wowoduzun/cover.jpg \
   --stage work/wowoduzun/epub_build \
-  --out 'processed/唯我独尊（多看适配）.epub'
+  --out 'processed/唯我独尊（多看适配）<YYMMDD>.epub'
 
 # 4) 校验
 python3 work/validate_epub.py \
-  --epub 'processed/唯我独尊（多看适配）.epub' \
+  --epub 'processed/唯我独尊（多看适配）<YYMMDD>.epub' \
   --book work/wowoduzun/book.json
 ```
 
